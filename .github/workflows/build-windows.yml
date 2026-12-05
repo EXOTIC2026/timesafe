@@ -1,5 +1,7 @@
 name: build-windows
 on: [workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -19,3 +21,69 @@ jobs:
         with:
           name: TimeSafe-Setup-NON-VALIDE
           path: installer/TimeSafe-Setup.exe
+
+      - name: Test installation, ouverture, capture, désinstallation
+        id: test
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force results | Out-Null
+          $r = 'results\report.txt'
+          function Log($m) { $m | Tee-Object -FilePath $r -Append }
+          $setup = (Resolve-Path installer\TimeSafe-Setup.exe).Path
+          Log ("installateur: {0} octets" -f (Get-Item $setup).Length)
+          $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+          Log "installateur code sortie: $($p.ExitCode)"
+          $exe = 'C:\Program Files\TimeSafe\TimeSafe.exe'
+          Log "exe installe: $(Test-Path $exe)"
+          if (Test-Path $exe) { Log ("exe taille Mo: {0:N1}" -f ((Get-Item $exe).Length/1MB)) }
+          Log "desinstalleur present: $(Test-Path 'C:\Program Files\TimeSafe\Desinstaller.exe')"
+          Log "raccourci menu demarrer: $(Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\TimeSafe\TimeSafe.lnk")"
+          Log "raccourci bureau (utilisateur): $(Test-Path "$([Environment]::GetFolderPath('Desktop'))\TimeSafe.lnk")"
+          if (Test-Path $exe) {
+            $app = Start-Process $exe -PassThru
+            Start-Sleep -Seconds 12
+            $app.Refresh()
+            Log "application vivante apres 12 s: $(-not $app.HasExited)"
+            if ($app.HasExited) { Log "code sortie application: $($app.ExitCode)" }
+            else {
+              Log "fenetre: handle=$($app.MainWindowHandle) titre='$($app.MainWindowTitle)'"
+              $kids = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($app.Id)" | ForEach-Object Name)
+              Log "processus enfants: [$($kids -join ',')]"
+            }
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            Log "ecran: $($b.Width)x$($b.Height)"
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("$PWD\results\capture.png")
+            Log "capture enregistree"
+            if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+            Log "dossier donnees ProgramData cree: $(Test-Path "$env:ProgramData\TimeSafe")"
+          }
+          $u = 'C:\Program Files\TimeSafe\Desinstaller.exe'
+          if (Test-Path $u) {
+            $q = Start-Process $u -ArgumentList '/S _?=C:\Program Files\TimeSafe' -Wait -PassThru
+            Log "desinstallation code sortie: $($q.ExitCode)"
+            Log "exe apres desinstallation: $(Test-Path $exe)"
+          }
+          $text = (Get-Content $r) -join '%0A'
+          Write-Host "::notice title=Rapport de test::$text"
+
+      - name: Publier les résultats
+        if: always()
+        shell: pwsh
+        run: |
+          $tmp = Join-Path $env:RUNNER_TEMP 'res'
+          Copy-Item results $tmp -Recurse
+          git config user.name ci
+          git config user.email ci@example.invalid
+          git checkout --orphan ci-results
+          git rm -rf --quiet .
+          git clean -fdxq
+          Copy-Item "$tmp\*" . -Recurse
+          git add -A
+          git commit -q -m "resultats run $env:GITHUB_RUN_ID"
+          git push -f origin ci-results
