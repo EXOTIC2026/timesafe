@@ -1,0 +1,71 @@
+<Window x:Class="TimeSafe.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TimeSafe" Width="1000" Height="820" MinWidth="820" MinHeight="700"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" Foreground="{StaticResource Ink}">
+  <Window.Background>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#F3F7FC" Offset="0"/>
+      <GradientStop Color="#E6EEF8" Offset="1"/>
+    </LinearGradientBrush>
+  </Window.Background>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="40,30,40,30">
+      <TextBlock Text="TimeSafe" FontSize="38" FontFamily="Segoe UI Semibold"/>
+      <TextBlock Text="Votre ordinateur, sauvegardé en toute simplicité." FontSize="18" Foreground="{StaticResource Muted}" Margin="0,2,0,22"/>
+
+      <Border Style="{StaticResource CardBorder}" Margin="0,0,0,18">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Border x:Name="StatusDot" Width="64" Height="64" CornerRadius="32" Background="#D64545" VerticalAlignment="Top">
+            <TextBlock x:Name="StatusIcon" Text="!" Foreground="White" FontSize="36" FontFamily="Segoe UI Semibold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+            <TextBlock x:Name="StatusTitle" Text="Vérification…" FontSize="28" FontFamily="Segoe UI Semibold" TextWrapping="Wrap"/>
+            <TextBlock x:Name="StatusDetail" Text="" FontSize="18" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Grid Margin="0,0,0,24">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource CardBorder}">
+          <StackPanel>
+            <TextBlock Text="Dernière sauvegarde" FontSize="15" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="LastBackupText" Text="—" FontSize="20" FontFamily="Segoe UI Semibold" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+          <StackPanel>
+            <TextBlock Text="Prochaine sauvegarde" FontSize="15" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="NextBackupText" Text="—" FontSize="20" FontFamily="Segoe UI Semibold" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Style="{StaticResource CardBorder}">
+          <StackPanel>
+            <TextBlock Text="Place disponible" FontSize="15" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="FreeSpaceText" Text="—" FontSize="20" FontFamily="Segoe UI Semibold" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Button x:Name="BtnBackup" Style="{StaticResource BigButton}" Background="#1F6FEB" Click="BtnBackup_Click" AutomationProperties.Name="Sauvegarder maintenant">
+        <StackPanel><TextBlock Text="Sauvegarder maintenant" FontSize="26"/><TextBlock Text="Fait une copie complète de votre ordinateur" FontSize="15" Opacity="0.9" FontFamily="Segoe UI"/></StackPanel>
+      </Button>
+      <Button x:Name="BtnHistory" Style="{StaticResource BigButton}" Background="#2E7D6B" Click="BtnHistory_Click" AutomationProperties.Name="Remonter dans le temps">
+        <StackPanel><TextBlock Text="Remonter dans le temps" FontSize="26"/><TextBlock Text="Voir les sauvegardes passées" FontSize="15" Opacity="0.9" FontFamily="Segoe UI"/></StackPanel>
+      </Button>
+      <Button x:Name="BtnRestore" Style="{StaticResource BigButton}" Background="#6B4FBB" Click="BtnRestore_Click" AutomationProperties.Name="Restaurer mon ordinateur">
+        <StackPanel><TextBlock Text="Restaurer mon ordinateur" FontSize="26"/><TextBlock Text="Retrouver votre ordinateur tel qu'il était" FontSize="15" Opacity="0.9" FontFamily="Segoe UI"/></StackPanel>
+      </Button>
+
+      <WrapPanel Margin="0,4,0,0">
+        <Button x:Name="BtnDisk" Style="{StaticResource LinkButton}" Content="Choisir mon disque de sauvegarde" Click="BtnDisk_Click" Margin="0,0,28,0"/>
+        <Button x:Name="BtnAuto" Style="{StaticResource LinkButton}" Content="Sauvegarde automatique chaque mois" Click="BtnAuto_Click"/>
+      </WrapPanel>
+      <TextBlock x:Name="AutoText" FontSize="15" Foreground="{StaticResource Muted}" Margin="4,2,0,0" TextWrapping="Wrap"/>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

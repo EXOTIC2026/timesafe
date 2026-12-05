@@ -1,0 +1,21 @@
+name: build-windows
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - name: Tests du noyau
+        run: dotnet run --project tests/TimeSafe.Tests -c Release
+      - name: Publication WPF win-x64 autonome
+        run: dotnet publish src/TimeSafe.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+      - name: Installer NSIS
+        run: choco install nsis -y --no-progress
+      - name: Compilation de l'installateur
+        run: '& "C:\Program Files (x86)\NSIS\makensis.exe" /DPUBLISH_DIR=..\publish installer\TimeSafe.nsi'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TimeSafe-Setup-NON-VALIDE
+          path: installer/TimeSafe-Setup.exe
