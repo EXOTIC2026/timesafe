@@ -62,7 +62,7 @@ public partial class MainWindow : Window
     private async void BtnBackup_Click(object sender, RoutedEventArgs e)
     {
         var cfg = Services.Config.Load();
-        if (string.IsNullOrEmpty(cfg.TargetRoot)) { BtnDisk_Click(sender, e); cfg = Services.Config.Load(); if (string.IsNullOrEmpty(cfg.TargetRoot)) return; }
+        if (string.IsNullOrEmpty(cfg.TargetRoot)) { await ChooseDiskAsync(); cfg = Services.Config.Load(); if (string.IsNullOrEmpty(cfg.TargetRoot)) return; }
         if (!Services.Engine.IsInstalled)
         {
             MessageBox.Show("Le programme de sauvegarde (Veeam Agent, gratuit) n'est pas encore installé. Consultez le guide d'installation fourni avec TimeSafe.", "TimeSafe");
@@ -107,7 +107,9 @@ public partial class MainWindow : Window
             }) { Owner = this }.ShowDialog();
     }
 
-    private async void BtnDisk_Click(object sender, RoutedEventArgs e)
+    private async void BtnDisk_Click(object sender, RoutedEventArgs e) => await ChooseDiskAsync();
+
+    private async Task ChooseDiskAsync()
     {
         var drives = await Task.Run(Services.DetectDrives);
         var dlg = new DiskPickerWindow(drives) { Owner = this };

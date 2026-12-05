@@ -15,6 +15,11 @@
     <Version>2.0.0</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\TimeSafe.Core\TimeSafe.Core.csproj" />
     <PackageReference Include="System.Management" Version="8.0.0" />
   </ItemGroup>
