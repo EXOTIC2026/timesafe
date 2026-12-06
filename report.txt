@@ -1,0 +1,15 @@
+installateur: 42992108 octets
+installateur code sortie: 0
+exe installe: True
+exe taille Mo: 133.3
+desinstalleur present: True
+raccourci menu demarrer: True
+raccourci bureau (utilisateur): True
+application vivante apres 12 s: True
+fenetre: handle=131412 titre='TimeSafe'
+processus enfants: []
+ecran: 1024x768
+capture enregistree
+dossier donnees ProgramData cree: True
+desinstallation code sortie: 0
+exe apres desinstallation: False
