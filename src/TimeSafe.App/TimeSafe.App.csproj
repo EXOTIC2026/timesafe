@@ -21,6 +21,5 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TimeSafe.Core\TimeSafe.Core.csproj" />
-    <PackageReference Include="System.Management" Version="8.0.0" />
   </ItemGroup>
 </Project>

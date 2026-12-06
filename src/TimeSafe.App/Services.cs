@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Management;
 using TimeSafe.Core;
 
 namespace TimeSafe.App;
@@ -28,34 +27,38 @@ public static class Services
     public static BackupCoordinator CreateCoordinator() =>
         new(Engine, History, () => DateTime.Now, DetectDrives, SystemDriveRoot);
 
-    /// <summary>Disques USB (WMI). Aucun accès en écriture, lecture seule. NON TESTÉ sous Windows.</summary>
+    /// <summary>
+    /// Tous les disques prêts, fixes ou amovibles, sauf celui de Windows (un disque dur externe USB est vu comme "Fixed").
+    /// Lecture seule. Écrit un journal detection.log pour diagnostiquer.
+    /// </summary>
     public static IReadOnlyList<ExternalDrive> DetectDrives()
     {
         var result = new List<ExternalDrive>();
+        var log = new List<string>();
         try
         {
-            using var disks = new ManagementObjectSearcher("SELECT DeviceID FROM Win32_DiskDrive WHERE InterfaceType='USB'");
-            foreach (ManagementObject disk in disks.Get())
+            foreach (var di in DriveInfo.GetDrives())
             {
-                var id = ((string)disk["DeviceID"]).Replace("\\", "\\\\");
-                using var parts = new ManagementObjectSearcher(
-                    $"ASSOCIATORS OF {{Win32_DiskDrive.DeviceID='{id}'}} WHERE AssocClass = Win32_DiskDriveToDiskPartition");
-                foreach (ManagementObject part in parts.Get())
+                var line = $"{di.Name} type={di.DriveType}";
+                try
                 {
-                    var pid = ((string)part["DeviceID"]).Replace("\\", "\\\\");
-                    using var logicals = new ManagementObjectSearcher(
-                        $"ASSOCIATORS OF {{Win32_DiskPartition.DeviceID='{pid}'}} WHERE AssocClass = Win32_LogicalDiskToPartition");
-                    foreach (ManagementObject ld in logicals.Get())
+                    if (!di.IsReady) { log.Add(line + " non pret"); continue; }
+                    line += $" fs={di.DriveFormat} libre={di.AvailableFreeSpace} total={di.TotalSize}";
+                    bool isSystem = string.Equals(di.Name.TrimEnd('\\'), SystemDriveRoot.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+                    if ((di.DriveType == DriveType.Fixed || di.DriveType == DriveType.Removable) && !isSystem)
                     {
-                        var root = ((string)ld["DeviceID"]) + "\\";
-                        var di = new DriveInfo(root);
-                        if (di.IsReady && di.DriveFormat == "NTFS")
-                            result.Add(new ExternalDrive(root, di.VolumeLabel, di.AvailableFreeSpace, di.TotalSize));
+                        var name = string.IsNullOrWhiteSpace(di.VolumeLabel) ? "Disque" : di.VolumeLabel;
+                        result.Add(new ExternalDrive(di.Name, $"{name} ({di.DriveFormat})", di.AvailableFreeSpace, di.TotalSize));
+                        line += " => propose";
                     }
+                    else line += " => ignore";
                 }
+                catch (Exception ex) { line += " erreur: " + ex.Message; }
+                log.Add(line);
             }
         }
-        catch { /* détection impossible : liste vide, aucune action destructive */ }
+        catch (Exception ex) { log.Add("erreur globale: " + ex.Message); }
+        try { Directory.CreateDirectory(DataDir); File.WriteAllLines(Path.Combine(DataDir, "detection.log"), log); } catch { }
         return result;
     }
 
