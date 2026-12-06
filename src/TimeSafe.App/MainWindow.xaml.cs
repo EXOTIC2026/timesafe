@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
         _timer.Tick += async (_, _) => await RefreshAsync();
         _timer.Start();
         Loaded += async (_, _) => await RefreshAsync();

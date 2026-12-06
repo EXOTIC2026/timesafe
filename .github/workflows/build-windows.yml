@@ -39,7 +39,7 @@ jobs:
           Log "exe installe: $(Test-Path $exe)"
           if (Test-Path $exe) { Log ("exe taille Mo: {0:N1}" -f ((Get-Item $exe).Length/1MB)) }
           Log "desinstalleur present: $(Test-Path 'C:\Program Files\TimeSafe\Desinstaller.exe')"
-          Log "raccourci menu demarrer: $(Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\TimeSafe\TimeSafe.lnk")"
+          Log "raccourci menu demarrer: $(Test-Path "$([Environment]::GetFolderPath('Programs'))\TimeSafe\TimeSafe.lnk")"
           Log "raccourci bureau (utilisateur): $(Test-Path "$([Environment]::GetFolderPath('Desktop'))\TimeSafe.lnk")"
           if (Test-Path $exe) {
             $app = Start-Process $exe -PassThru
@@ -71,6 +71,17 @@ jobs:
           }
           $text = (Get-Content $r) -join '%0A'
           Write-Host "::notice title=Rapport de test::$text"
+
+      - name: Publier l'installateur (pré-version à télécharger)
+        if: steps.test.outcome == 'success'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $h = (Get-FileHash installer\TimeSafe-Setup.exe -Algorithm SHA256).Hash
+          "SHA256: $h" | Out-File results\sha256.txt
+          gh release delete v2.0.0-test --yes --cleanup-tag 2>$null
+          gh release create v2.0.0-test installer\TimeSafe-Setup.exe --prerelease --title "TimeSafe 2.0.0 (test)" --notes "Installation, ouverture et désinstallation vérifiées sur Windows (GitHub). Sauvegarde réelle, disque USB, tâche mensuelle et restauration NON vérifiées. SHA256: $h"
 
       - name: Publier les résultats
         if: always()
