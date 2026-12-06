@@ -62,6 +62,7 @@ jobs:
             Log "capture enregistree"
             if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
             Copy-Item "$env:ProgramData\TimeSafe\detection.log" results\detection.log -ErrorAction SilentlyContinue
+            Copy-Item "$env:ProgramData\TimeSafe\detection.log" results\detection.log -ErrorAction SilentlyContinue
             Log "dossier donnees ProgramData cree: $(Test-Path "$env:ProgramData\TimeSafe")"
           }
           $u = 'C:\Program Files\TimeSafe\Desinstaller.exe'
